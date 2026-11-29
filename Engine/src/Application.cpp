@@ -102,11 +102,20 @@ namespace engine {
     Application::~Application() = default;
 
     int Application::run(const UpdateCallback& update) {
+        Uint64 lastCounter = SDL_GetPerformanceCounter();
         bool running = true;
 
 
         while (running) {
             m_impl->input.update();
+
+            Uint64 currentCounter = SDL_GetPerformanceCounter();
+
+            float deltaTime = static_cast<float>(
+                currentCounter - lastCounter
+                ) / static_cast<float>(SDL_GetPerformanceFrequency());
+
+            lastCounter = currentCounter;
 
             SDL_Event event;
 
@@ -136,7 +145,7 @@ namespace engine {
                 }
             }
 
-            if (!update(m_impl->input)) {
+            if (!update(m_impl->input, deltaTime)) {
                 running = false;
             }
 

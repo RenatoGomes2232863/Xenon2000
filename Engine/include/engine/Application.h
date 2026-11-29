@@ -8,7 +8,7 @@ namespace engine {
 
     class Application {
     public:
-        using UpdateCallback = std::function<bool(const Input&)>;
+        using UpdateCallback = std::function<bool(const Input&, float)>;
         Application();
         ~Application();
 
