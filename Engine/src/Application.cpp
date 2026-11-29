@@ -1,16 +1,16 @@
-
 #include "engine/Application.h"
-
 #include <SDL3/SDL.h>
 #include <glad/glad.h>
-
 #include <stdexcept>
 #include <string>
+#include "engine/Renderer.h"
 
 namespace engine {
 
     class Application::Impl {
+
     public:
+        std::unique_ptr<Renderer> renderer;
         Input input;
 
         SDL_Window* window = nullptr;
@@ -65,6 +65,8 @@ namespace engine {
                     throw std::runtime_error("GLAD initialization failed");
                 }
 
+                renderer = std::make_unique<Renderer>();
+
                 SDL_GL_SetSwapInterval(1);
             }
             catch (...) {
@@ -78,6 +80,8 @@ namespace engine {
         }
 
         void cleanup() noexcept {
+            renderer.reset();
+
             if (context) {
                 SDL_GL_DestroyContext(context);
                 context = nullptr;
@@ -145,7 +149,7 @@ namespace engine {
                 }
             }
 
-            if (!update(m_impl->input, deltaTime)) {
+            if (!update(m_impl->input, deltaTime, *m_impl->renderer)) {
                 running = false;
             }
 
@@ -155,8 +159,13 @@ namespace engine {
             SDL_GetWindowSizeInPixels(m_impl->window, &width, &height);
 
             glViewport(0, 0, width, height);
+
             glClearColor(0.05f, 0.05f, 0.12f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
+
+            if (!update(m_impl->input, deltaTime, *m_impl->renderer)) {
+                running = false;
+            }
 
             SDL_GL_SwapWindow(m_impl->window);
         }

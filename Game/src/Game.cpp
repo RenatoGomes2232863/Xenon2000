@@ -2,8 +2,18 @@
 
 namespace game {
 
-    bool Game::update(const engine::Input& input, float deltaTime) {
+    bool Game::update(
+        const engine::Input& input,
+        float deltaTime,
+        engine::Renderer& renderer
+    ) {
         m_player.update(input, deltaTime);
+
+        renderer.drawRectangle(
+            m_player.getPosition(),
+            glm::vec2(50.0f, 50.0f),
+            glm::vec4(0.2f, 0.8f, 1.0f, 1.0f)
+        );
 
         return !input.isKeyDown(engine::Key::Escape);
     }

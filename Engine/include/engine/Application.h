@@ -6,9 +6,11 @@
 
 namespace engine {
 
+    class Renderer;
+
     class Application {
     public:
-        using UpdateCallback = std::function<bool(const Input&, float)>;
+        using UpdateCallback = std::function<bool(const Input&, float, Renderer&)>;
         Application();
         ~Application();
 
