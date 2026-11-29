@@ -104,13 +104,13 @@ namespace engine {
     int Application::run(const UpdateCallback& update) {
         bool running = true;
 
+
         while (running) {
+            m_impl->input.update();
+
             SDL_Event event;
 
             while (SDL_PollEvent(&event)) {
-                if (!update(m_impl->input)) {
-                    running = false;
-                }
                 if (event.type == SDL_EVENT_QUIT) {
                     running = false;
                 }
@@ -136,6 +136,10 @@ namespace engine {
                 }
             }
 
+            if (!update(m_impl->input)) {
+                running = false;
+            }
+
             int width = 0;
             int height = 0;
 
@@ -147,6 +151,7 @@ namespace engine {
 
             SDL_GL_SwapWindow(m_impl->window);
         }
+
 
         return 0;
     }
