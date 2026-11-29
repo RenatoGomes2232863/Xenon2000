@@ -1,0 +1,152 @@
+#include "engine/Application.h"
+
+#include <SDL3/SDL.h>
+#include <glad/glad.h>
+
+#include <stdexcept>
+#include <string>
+
+namespace engine {
+
+    class Application::Impl {
+    public:
+        SDL_Window* window = nullptr;
+        SDL_GLContext context = nullptr;
+        bool sdlInitialized = false;
+
+        Impl() {
+            try {
+                if (!SDL_Init(SDL_INIT_VIDEO)) {
+                    throw std::runtime_error(
+                        std::string("SDL initialization failed: ")
+                        + SDL_GetError()
+                    );
+                }
+
+                sdlInitialized = true;
+
+                // Request OpenGL 3.3 Core
+                SDL_GL_SetAttribute(
+                    SDL_GL_CONTEXT_MAJOR_VERSION, 3
+                );
+
+                SDL_GL_SetAttribute(
+                    SDL_GL_CONTEXT_MINOR_VERSION, 3
+                );
+
+                SDL_GL_SetAttribute(
+                    SDL_GL_CONTEXT_PROFILE_MASK,
+                    SDL_GL_CONTEXT_PROFILE_CORE
+                );
+
+                SDL_GL_SetAttribute(
+                    SDL_GL_DOUBLEBUFFER, 1
+                );
+
+                window = SDL_CreateWindow(
+                    "Xenon 2000 - Game Engine",
+                    1280,
+                    720,
+                    SDL_WINDOW_OPENGL |
+                    SDL_WINDOW_RESIZABLE
+                );
+
+                if (!window) {
+                    throw std::runtime_error(
+                        std::string("Window creation failed: ")
+                        + SDL_GetError()
+                    );
+                }
+
+                context = SDL_GL_CreateContext(window);
+
+                if (!context) {
+                    throw std::runtime_error(
+                        std::string("OpenGL context failed: ")
+                        + SDL_GetError()
+                    );
+                }
+
+                // Load OpenGL functions
+                if (!gladLoadGLLoader(
+                    reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress)
+                )) {
+                    throw std::runtime_error("GLAD initialization failed");
+                }
+
+                SDL_GL_SetSwapInterval(1);
+
+            }
+            catch (...) {
+                cleanup();
+                throw;
+            }
+        }
+
+        ~Impl() {
+            cleanup();
+        }
+
+        void cleanup() noexcept {
+            if (context) {
+                SDL_GL_DestroyContext(context);
+                context = nullptr;
+            }
+
+            if (window) {
+                SDL_DestroyWindow(window);
+                window = nullptr;
+            }
+
+            if (sdlInitialized) {
+                SDL_Quit();
+                sdlInitialized = false;
+            }
+        }
+    };
+
+    Application::Application()
+        : m_impl(std::make_unique<Impl>()) {
+    }
+
+    Application::~Application() = default;
+
+    int Application::run() {
+        bool running = true;
+
+        while (running) {
+            SDL_Event event;
+
+            while (SDL_PollEvent(&event)) {
+                if (event.type == SDL_EVENT_QUIT) {
+                    running = false;
+                }
+            }
+
+            int width = 0;
+            int height = 0;
+
+            SDL_GetWindowSizeInPixels(
+                m_impl->window,
+                &width,
+                &height
+            );
+
+            glViewport(0, 0, width, height);
+
+            glClearColor(
+                0.05f,
+                0.05f,
+                0.12f,
+                1.0f
+            );
+
+            glClear(GL_COLOR_BUFFER_BIT);
+
+            SDL_GL_SwapWindow(m_impl->window);
+        }
+
+        return 0;
+    }
+
+}
