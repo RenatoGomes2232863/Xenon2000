@@ -1,5 +1,6 @@
 add_library(Engine STATIC
     src/Application.cpp
+    src/Input.cpp
 )
 
 target_include_directories(Engine

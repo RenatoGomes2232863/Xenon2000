@@ -7,12 +7,16 @@ int main() {
     try {
         engine::Application application;
 
-        return application.run();
+        return application.run([](const engine::Input& input) {
+            if (input.isKeyDown(engine::Key::W)) {
+                std::cout << "W is being held\n";
+            }
+
+            return !input.isKeyDown(engine::Key::Escape);
+            });
     }
     catch (const std::exception& e) {
-        std::cerr << "Fatal error: "
-            << e.what() << '\n';
-
+        std::cerr << "Fatal error: " << e.what() << '\n';
         return 1;
     }
 }

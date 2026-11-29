@@ -1,19 +1,23 @@
-
 #pragma once
 
 #include <memory>
+#include <functional>
+#include "engine/Input.h"
 
 namespace engine {
 
     class Application {
     public:
+        using UpdateCallback = std::function<bool(const Input&)>;
         Application();
         ~Application();
 
         Application(const Application&) = delete;
         Application& operator=(const Application&) = delete;
 
-        int run();
+        int run(const UpdateCallback& update);
+
+        const Input& getInput() const noexcept;
 
     private:
         class Impl;
