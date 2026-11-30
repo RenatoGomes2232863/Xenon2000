@@ -105,10 +105,13 @@ namespace engine {
 
     Application::~Application() = default;
 
-    int Application::run(const UpdateCallback& update) {
-        Uint64 lastCounter = SDL_GetPerformanceCounter();
-        bool running = true;
 
+    int Application::run(
+        const UpdateCallback& update,
+        const RenderCallback& render
+    ) {
+        bool running = true;
+        Uint64 lastCounter = SDL_GetPerformanceCounter();
 
         while (running) {
             m_impl->input.update();
@@ -131,48 +134,77 @@ namespace engine {
                 if (event.type == SDL_EVENT_KEY_DOWN ||
                     event.type == SDL_EVENT_KEY_UP) {
 
-                    const bool pressed = event.type == SDL_EVENT_KEY_DOWN;
+                    const bool pressed =
+                        event.type == SDL_EVENT_KEY_DOWN;
 
                     switch (event.key.key) {
-                    case SDLK_W: m_impl->input.setKeyDown(Key::W, pressed); break;
-                    case SDLK_A: m_impl->input.setKeyDown(Key::A, pressed); break;
-                    case SDLK_S: m_impl->input.setKeyDown(Key::S, pressed); break;
-                    case SDLK_D: m_impl->input.setKeyDown(Key::D, pressed); break;
-                    case SDLK_SPACE: m_impl->input.setKeyDown(Key::Space, pressed); break;
-                    case SDLK_ESCAPE: m_impl->input.setKeyDown(Key::Escape, pressed); break;
-                    case SDLK_UP: m_impl->input.setKeyDown(Key::Up, pressed); break;
-                    case SDLK_DOWN: m_impl->input.setKeyDown(Key::Down, pressed); break;
-                    case SDLK_LEFT: m_impl->input.setKeyDown(Key::Left, pressed); break;
-                    case SDLK_RIGHT: m_impl->input.setKeyDown(Key::Right, pressed); break;
-                    default: break;
+                    case SDLK_W:
+                        m_impl->input.setKeyDown(Key::W, pressed);
+                        break;
+                    case SDLK_A:
+                        m_impl->input.setKeyDown(Key::A, pressed);
+                        break;
+                    case SDLK_S:
+                        m_impl->input.setKeyDown(Key::S, pressed);
+                        break;
+                    case SDLK_D:
+                        m_impl->input.setKeyDown(Key::D, pressed);
+                        break;
+                    case SDLK_SPACE:
+                        m_impl->input.setKeyDown(Key::Space, pressed);
+                        break;
+                    case SDLK_ESCAPE:
+                        m_impl->input.setKeyDown(Key::Escape, pressed);
+                        break;
+                    case SDLK_UP:
+                        m_impl->input.setKeyDown(Key::Up, pressed);
+                        break;
+                    case SDLK_DOWN:
+                        m_impl->input.setKeyDown(Key::Down, pressed);
+                        break;
+                    case SDLK_LEFT:
+                        m_impl->input.setKeyDown(Key::Left, pressed);
+                        break;
+                    case SDLK_RIGHT:
+                        m_impl->input.setKeyDown(Key::Right, pressed);
+                        break;
+                    default:
+                        break;
                     }
                 }
             }
 
-            if (!update(m_impl->input, deltaTime, *m_impl->renderer)) {
+            if (!running) {
+                break;
+            }
+
+            if (!update(m_impl->input, deltaTime)) {
                 running = false;
+                break;
             }
 
             int width = 0;
             int height = 0;
 
-            SDL_GetWindowSizeInPixels(m_impl->window, &width, &height);
+            SDL_GetWindowSizeInPixels(
+                m_impl->window,
+                &width,
+                &height
+            );
 
             glViewport(0, 0, width, height);
 
             glClearColor(0.05f, 0.05f, 0.12f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
 
-            if (!update(m_impl->input, deltaTime, *m_impl->renderer)) {
-                running = false;
-            }
+            render(*m_impl->renderer);
 
             SDL_GL_SwapWindow(m_impl->window);
         }
 
-
         return 0;
     }
+
 
     const Input& Application::getInput() const noexcept {
         return m_impl->input;

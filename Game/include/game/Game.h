@@ -10,11 +10,9 @@ namespace game {
     public:
         Game() = default;
 
-        bool update(
-            const engine::Input& input,
-            float deltaTime,
-            engine::Renderer& renderer
-        );
+        bool update(const engine::Input& input, float deltaTime);
+
+        void render(engine::Renderer& renderer);
 
     private:
         Player m_player;

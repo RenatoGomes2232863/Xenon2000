@@ -10,14 +10,22 @@ namespace engine {
 
     class Application {
     public:
-        using UpdateCallback = std::function<bool(const Input&, float, Renderer&)>;
+        using UpdateCallback =
+            std::function<bool(const Input&, float)>;
+
+        using RenderCallback =
+            std::function<void(Renderer&)>;
+
         Application();
         ~Application();
 
         Application(const Application&) = delete;
         Application& operator=(const Application&) = delete;
 
-        int run(const UpdateCallback& update);
+        int run(
+            const UpdateCallback& update,
+            const RenderCallback& render
+        );
 
         const Input& getInput() const noexcept;
 

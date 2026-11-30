@@ -11,10 +11,13 @@ int main() {
         return application.run(
             [&game](
                 const engine::Input& input,
-                float deltaTime,
-                engine::Renderer& renderer
-                ) {
-                    return game.update(input, deltaTime, renderer);
+                float deltaTime
+            ) {
+                return game.update(input, deltaTime);
+            },
+
+            [&game](engine::Renderer& renderer) {
+                game.render(renderer);
             }
         );
     }
