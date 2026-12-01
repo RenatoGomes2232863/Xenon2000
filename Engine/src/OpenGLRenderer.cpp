@@ -1,4 +1,4 @@
-#include "engine/Renderer.h"
+#include "engine/OpenGLRenderer.h"
 #include <glad/glad.h>
 #include <stdexcept>
 #include <string>
@@ -116,7 +116,7 @@ namespace engine {
 
     }
 
-    class Renderer::Impl {
+    class OpenGLRenderer::Impl {
     public:
         GLuint vertexArray = 0;
         GLuint vertexBuffer = 0;
@@ -182,6 +182,9 @@ namespace engine {
 
             glBindVertexArray(0);
             glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         }
 
         ~Impl() {
@@ -199,13 +202,13 @@ namespace engine {
         }
     };
 
-    Renderer::Renderer()
+    OpenGLRenderer::OpenGLRenderer()
         : m_impl(std::make_unique<Impl>()) {
     }
 
-    Renderer::~Renderer() = default;
+    OpenGLRenderer::~OpenGLRenderer() = default;
 
-    void Renderer::drawRectangle(
+    void OpenGLRenderer::drawRectangle(
         const glm::vec2& position,
         const glm::vec2& size,
         const glm::vec4& color

@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include "engine/Renderer.h"
+#include "engine/OpenGLRenderer.h"
 
 namespace engine {
 
@@ -65,7 +66,7 @@ namespace engine {
                     throw std::runtime_error("GLAD initialization failed");
                 }
 
-                renderer = std::make_unique<Renderer>();
+                renderer = std::make_unique<OpenGLRenderer>();
 
                 SDL_GL_SetSwapInterval(1);
             }
