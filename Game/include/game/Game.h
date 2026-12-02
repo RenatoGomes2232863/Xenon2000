@@ -9,6 +9,8 @@
 #include "game/Projectile.h"
 #include <vector>
 #include <glm/vec2.hpp>
+#include "game/Enemy.h"
+#include <random>
 
 namespace game {
 
@@ -24,17 +26,30 @@ namespace game {
 
     private:
         Player m_player;
-        engine::ResourceManager m_resources;
-        engine::Texture* m_shipTexture = nullptr;
-		engine::Background m_background{ 1280.0f, 720.0f };
-        std::vector<Projectile> m_projectiles;
-        glm::vec2 m_lastViewportSize{ 0.0f, 0.0f };
 
+        engine::ResourceManager m_resources;
+
+        engine::Texture* m_shipTexture = nullptr;
         engine::Texture* m_missileTexture = nullptr;
+        engine::Texture* m_enemyTexture = nullptr;
+
+        engine::Background m_background{ 1280.0f, 720.0f };
+
+        std::vector<Projectile> m_projectiles;
+        std::vector<Enemy> m_enemies;
+
+        glm::vec2 m_lastViewportSize{ 0.0f, 0.0f };
 
         float m_fireCooldown = 0.0f;
 
         static constexpr float FIRE_INTERVAL = 0.25f;
+
+        float m_enemySpawnTimer = 0.0f;
+
+        std::mt19937 m_randomEngine{ std::random_device{}() };
+
+        static constexpr float ENEMY_SPAWN_INTERVAL = 2.0f;
+        static constexpr float ENEMY_SPEED = 100.0f;
     };
 
 }

@@ -16,11 +16,18 @@ namespace game {
             "Assets/Missile.bmp"
         );
 
+        m_enemyTexture = &m_resources.loadTexture(
+            renderer,
+            "Assets/rusher.bmp"
+        );
+
         if (!m_shipTexture) {
             throw std::runtime_error(
                 "Failed to load spaceship texture."
             );
         }
+
+        m_lastViewportSize = renderer.getViewportSize();
     }
 
     bool Game::update(
@@ -29,6 +36,26 @@ namespace game {
     ) {
         m_player.update(input, deltaTime, m_lastViewportSize);
         m_background.update(deltaTime);
+
+        m_enemySpawnTimer += deltaTime;
+
+        if (m_enemySpawnTimer >= ENEMY_SPAWN_INTERVAL) {
+            m_enemySpawnTimer -= ENEMY_SPAWN_INTERVAL;
+
+            if (m_lastViewportSize.x >= 64.0f) {
+                std::uniform_real_distribution<float> distribution(
+                    32.0f,
+                    m_lastViewportSize.x - 32.0f
+                );
+
+                const float spawnX = distribution(m_randomEngine);
+
+                m_enemies.emplace_back(
+                    glm::vec2(spawnX, -16.0f),
+                    ENEMY_SPEED
+                );
+            }
+        }
 
         if (m_fireCooldown > 0.0f) {
             m_fireCooldown -= deltaTime;
@@ -59,6 +86,20 @@ namespace game {
             m_projectiles.end()
         );
 
+        m_enemies.erase(
+            std::remove_if(
+                m_enemies.begin(),
+                m_enemies.end(),
+                [deltaTime, this](Enemy& enemy) {
+                    return !enemy.update(
+                        deltaTime,
+                        m_lastViewportSize.y
+                    );
+                }
+            ),
+            m_enemies.end()
+        );
+
         return !input.isKeyDown(engine::Key::Escape);
     }
 
@@ -83,6 +124,12 @@ namespace game {
 
         m_background.resize(viewportSize.x, viewportSize.y);
         m_background.render(renderer);
+
+        if (m_enemyTexture) {
+            for (const Enemy& enemy : m_enemies) {
+                enemy.render(renderer, *m_enemyTexture);
+            }
+        }
 
         if (m_missileTexture) {
             for (const Projectile& projectile : m_projectiles) {
