@@ -18,6 +18,10 @@ namespace engine {
         int getHeight() const noexcept override;
 
     private:
+        friend class OpenGLRenderer;
+
+        unsigned int getTextureId() const noexcept;
+
         class Impl;
         std::unique_ptr<Impl> m_impl;
     };

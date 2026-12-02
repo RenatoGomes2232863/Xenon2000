@@ -18,6 +18,12 @@ namespace engine {
             const glm::vec2& size,
             const glm::vec4& color
         ) override;
+        
+        void drawTexture(
+            const Texture& texture,
+            const glm::vec2& position,
+            const glm::vec2& size
+        ) override;
 
     private:
         class Impl;

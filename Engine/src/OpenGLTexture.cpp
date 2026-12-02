@@ -110,6 +110,9 @@ namespace engine {
     }
 
     OpenGLTexture::~OpenGLTexture() = default;
+    unsigned int OpenGLTexture::getTextureId() const noexcept {
+        return m_impl->textureId;
+    }
 
     int OpenGLTexture::getWidth() const noexcept {
         return m_impl->width;

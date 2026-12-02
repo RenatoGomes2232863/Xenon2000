@@ -5,6 +5,8 @@
 
 namespace engine {
 
+	class Texture;
+
     class Renderer {
     public:
         virtual ~Renderer() = default;
@@ -13,6 +15,12 @@ namespace engine {
             const glm::vec2& position,
             const glm::vec2& size,
             const glm::vec4& color
+        ) = 0;
+
+        virtual void drawTexture(
+            const Texture& texture,
+            const glm::vec2& position,
+            const glm::vec2& size
         ) = 0;
     };
 

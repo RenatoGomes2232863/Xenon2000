@@ -1,8 +1,10 @@
 #include "engine/OpenGLRenderer.h"
+#include "engine/OpenGLTexture.h"
 #include <glad/glad.h>
 #include <stdexcept>
 #include <string>
 #include <vector>
+
 
 namespace engine {
 
@@ -33,15 +35,19 @@ namespace engine {
             return shader;
         }
 
+
         GLuint createShaderProgram() {
             const char* vertexSource = R"(
         #version 330 core
 
         layout (location = 0) in vec2 aPosition;
+        layout (location = 1) in vec2 aTexCoord;
 
         uniform vec2 uPosition;
         uniform vec2 uSize;
         uniform vec2 uViewportSize;
+
+        out vec2 TexCoord;
 
         void main() {
             vec2 pixelPosition = uPosition + aPosition * uSize;
@@ -50,27 +56,42 @@ namespace engine {
             float y = 1.0 - (pixelPosition.y / uViewportSize.y) * 2.0;
 
             gl_Position = vec4(x, y, 0.0, 1.0);
+            TexCoord = aTexCoord;
         }
     )";
 
             const char* fragmentSource = R"(
         #version 330 core
 
+        in vec2 TexCoord;
+
         uniform vec4 uColor;
+        uniform sampler2D uTexture;
+        uniform bool uUseTexture;
 
         out vec4 FragColor;
 
         void main() {
-            FragColor = uColor;
+            if (uUseTexture) {
+                FragColor = texture(uTexture, TexCoord);
+            }
+            else {
+                FragColor = uColor;
+            }
         }
     )";
 
-            GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexSource);
+            GLuint vertexShader = compileShader(
+                GL_VERTEX_SHADER, vertexSource
+            );
+
             GLuint fragmentShader = 0;
             GLuint program = 0;
 
             try {
-                fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentSource);
+                fragmentShader = compileShader(
+                    GL_FRAGMENT_SHADER, fragmentSource
+                );
 
                 program = glCreateProgram();
                 glAttachShader(program, vertexShader);
@@ -114,6 +135,7 @@ namespace engine {
             return program;
         }
 
+
     }
 
     class OpenGLRenderer::Impl {
@@ -126,16 +148,18 @@ namespace engine {
         GLint sizeLocation = -1;
         GLint viewportLocation = -1;
         GLint colorLocation = -1;
+        GLint useTextureLocation = -1;
+        GLint textureLocation = -1;
 
         Impl() {
             const float vertices[] = {
-                -0.5f, -0.5f,
-                 0.5f, -0.5f,
-                 0.5f,  0.5f,
+                -0.5f, -0.5f,     0.0f, 0.0f,
+                 0.5f, -0.5f,     1.0f, 0.0f,
+                 0.5f,  0.5f,     1.0f, 1.0f,
 
-                -0.5f, -0.5f,
-                 0.5f,  0.5f,
-                -0.5f,  0.5f
+                -0.5f, -0.5f,     0.0f, 0.0f,
+                 0.5f,  0.5f,     1.0f, 1.0f,
+                -0.5f,  0.5f,     0.0f, 1.0f
             };
 
             shaderProgram = createShaderProgram();
@@ -156,6 +180,14 @@ namespace engine {
                 shaderProgram, "uColor"
             );
 
+            useTextureLocation = glGetUniformLocation(
+                shaderProgram, "uUseTexture"
+            );
+
+            textureLocation = glGetUniformLocation(
+                shaderProgram, "uTexture"
+            );
+
             glGenVertexArrays(1, &vertexArray);
             glGenBuffers(1, &vertexBuffer);
 
@@ -174,11 +206,22 @@ namespace engine {
                 2,
                 GL_FLOAT,
                 GL_FALSE,
-                2 * sizeof(float),
+                4 * sizeof(float),
                 nullptr
             );
 
             glEnableVertexAttribArray(0);
+
+            glVertexAttribPointer(
+                1,
+                2,
+                GL_FLOAT,
+                GL_FALSE,
+                4 * sizeof(float),
+                reinterpret_cast<void*>(2 * sizeof(float))
+            );
+
+            glEnableVertexAttribArray(1);
 
             glBindVertexArray(0);
             glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -222,6 +265,8 @@ namespace engine {
 
         glUseProgram(m_impl->shaderProgram);
 
+        glUniform1i(m_impl->useTextureLocation, GL_FALSE);
+
         glUniform2f(
             m_impl->positionLocation,
             position.x,
@@ -251,6 +296,60 @@ namespace engine {
         glBindVertexArray(m_impl->vertexArray);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
+    }
+
+    void OpenGLRenderer::drawTexture(
+        const Texture& texture,
+        const glm::vec2& position,
+        const glm::vec2& size
+    ) {
+        const auto* openGLTexture =
+            dynamic_cast<const OpenGLTexture*>(&texture);
+
+        if (!openGLTexture) {
+            throw std::invalid_argument(
+                "Texture is not compatible with OpenGLRenderer."
+            );
+        }
+
+        GLint viewport[4] = {};
+        glGetIntegerv(GL_VIEWPORT, viewport);
+
+        if (viewport[2] <= 0 || viewport[3] <= 0) {
+            return;
+        }
+
+        glUseProgram(m_impl->shaderProgram);
+
+        glUniform1i(m_impl->useTextureLocation, GL_TRUE);
+        glUniform1i(m_impl->textureLocation, 0);
+
+        glUniform2f(
+            m_impl->positionLocation,
+            position.x,
+            position.y
+        );
+
+        glUniform2f(
+            m_impl->sizeLocation,
+            size.x,
+            size.y
+        );
+
+        glUniform2f(
+            m_impl->viewportLocation,
+            static_cast<float>(viewport[2]),
+            static_cast<float>(viewport[3])
+        );
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, openGLTexture->getTextureId());
+
+        glBindVertexArray(m_impl->vertexArray);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glBindVertexArray(0);
+        glBindTexture(GL_TEXTURE_2D, 0);
     }
 
 }
