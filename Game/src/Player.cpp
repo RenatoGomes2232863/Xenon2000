@@ -1,5 +1,6 @@
 #include "game/Player.h"
 #include <glm/geometric.hpp>
+#include <algorithm>
 
 namespace game {
 
@@ -10,7 +11,8 @@ namespace game {
 
     void Player::update(
         const engine::Input& input,
-        float deltaTime
+        float deltaTime,
+        const glm::vec2& viewportSize
     ) {
         glm::vec2 direction(0.0f, 0.0f);
 
@@ -31,6 +33,22 @@ namespace game {
         }
 
         m_position += direction * m_speed * deltaTime;
+
+        const glm::vec2 halfSize(32.0f, 32.0f);
+
+        if (viewportSize.x > 0.0f && viewportSize.y > 0.0f) {
+            m_position.x = std::clamp(
+                m_position.x,
+                halfSize.x,
+                std::max(halfSize.x, viewportSize.x - halfSize.x)
+            );
+
+            m_position.y = std::clamp(
+                m_position.y,
+                halfSize.y,
+                std::max(halfSize.y, viewportSize.y - halfSize.y)
+            );
+        }
 
         int firstFrame = 3;
 
@@ -67,4 +85,8 @@ namespace game {
         return m_animationFrame;
     }
 
+    void Player::setPosition(const glm::vec2& position) {
+        m_position = position;
+    }
+    
 }

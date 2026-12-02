@@ -33,6 +33,8 @@ namespace engine {
             const glm::vec2& uvSize
         ) = 0;
 
+        virtual glm::vec2 getViewportSize() const = 0;
+
         virtual std::unique_ptr<Texture> createTexture(
             const std::string& filePath
         ) = 0;

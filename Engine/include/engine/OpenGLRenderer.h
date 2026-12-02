@@ -10,6 +10,8 @@ namespace engine {
         OpenGLRenderer();
         ~OpenGLRenderer() override;
 
+        glm::vec2 getViewportSize() const override;
+
         std::unique_ptr<Texture> createTexture(
             const std::string& filePath
         ) override;

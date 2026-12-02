@@ -1,0 +1,29 @@
+#pragma once
+
+#include <engine/Renderer.h>
+#include <engine/Texture.h>
+#include <glm/vec2.hpp>
+
+namespace game {
+
+    class Projectile {
+    public:
+        Projectile(
+            const glm::vec2& position,
+            float speed
+        );
+
+        bool update(float deltaTime);
+
+        void render(
+            engine::Renderer& renderer,
+            const engine::Texture& texture
+        ) const;
+
+    private:
+        glm::vec2 m_position;
+        float m_speed;
+        glm::vec2 m_size;
+    };
+
+}

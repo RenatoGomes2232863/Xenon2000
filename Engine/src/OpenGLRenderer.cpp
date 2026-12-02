@@ -395,6 +395,16 @@ namespace engine {
         glBindTexture(GL_TEXTURE_2D, 0);
     }
 
+    glm::vec2 OpenGLRenderer::getViewportSize() const {
+        GLint viewport[4] = {};
+
+        glGetIntegerv(GL_VIEWPORT, viewport);
+
+        return glm::vec2(
+            static_cast<float>(viewport[2]),
+            static_cast<float>(viewport[3])
+        );
+    }
 
     std::unique_ptr<Texture> OpenGLRenderer::createTexture(
         const std::string& filePath

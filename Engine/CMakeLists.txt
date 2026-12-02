@@ -4,6 +4,7 @@ add_library(Engine STATIC
     src/OpenGLRenderer.cpp
     src/OpenGLTexture.cpp
     src/ResourceManager.cpp
+    src/Background.cpp
 )
 
 target_include_directories(Engine

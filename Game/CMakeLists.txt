@@ -2,6 +2,7 @@ add_executable(Xenon2000
     src/main.cpp
     src/Game.cpp
     src/Player.cpp
+    src/Projectile.cpp
 )
 
 target_include_directories(Xenon2000

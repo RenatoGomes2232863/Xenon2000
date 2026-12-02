@@ -9,11 +9,17 @@ namespace game {
     public:
         Player();
 
-        void update(const engine::Input& input, float deltaTime);
+        void update(
+            const engine::Input& input,
+            float deltaTime,
+            const glm::vec2& viewportSize
+        );
 
         const glm::vec2& getPosition() const noexcept;
 
         int getAnimationFrame() const noexcept;
+
+        void setPosition(const glm::vec2& position);
 
 
     private:
