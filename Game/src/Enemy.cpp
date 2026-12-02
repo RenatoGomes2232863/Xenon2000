@@ -51,4 +51,12 @@ namespace game {
         );
     }
 
+    const glm::vec2& Enemy::getPosition() const noexcept {
+        return m_position;
+    }
+
+    const glm::vec2& Enemy::getSize() const noexcept {
+        return m_size;
+    }
+
 }

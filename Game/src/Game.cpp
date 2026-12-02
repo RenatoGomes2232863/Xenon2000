@@ -2,6 +2,25 @@
 #include <stdexcept>
 #include <algorithm>
 #include <glm/vec2.hpp>
+#include <cmath>
+
+namespace {
+
+    bool checkCollision(
+        const glm::vec2& positionA,
+        const glm::vec2& sizeA,
+        const glm::vec2& positionB,
+        const glm::vec2& sizeB
+    ) {
+        return
+            std::abs(positionA.x - positionB.x) <
+            (sizeA.x + sizeB.x) * 0.5f
+            &&
+            std::abs(positionA.y - positionB.y) <
+            (sizeA.y + sizeB.y) * 0.5f;
+    }
+
+}
 
 namespace game {
 
@@ -19,6 +38,11 @@ namespace game {
         m_enemyTexture = &m_resources.loadTexture(
             renderer,
             "Assets/rusher.bmp"
+        );
+
+        m_explosionTexture = &m_resources.loadTexture(
+            renderer,
+            "Assets/explode64.bmp"
         );
 
         if (!m_shipTexture) {
@@ -100,6 +124,52 @@ namespace game {
             m_enemies.end()
         );
 
+        m_explosions.erase(
+            std::remove_if(
+                m_explosions.begin(),
+                m_explosions.end(),
+                [deltaTime](Explosion& explosion) {
+                    return !explosion.update(deltaTime);
+                }
+            ),
+            m_explosions.end()
+        );
+
+        for (auto projectile = m_projectiles.begin();
+            projectile != m_projectiles.end();) {
+
+            bool projectileHit = false;
+
+            for (auto enemy = m_enemies.begin();
+                enemy != m_enemies.end();) {
+
+                if (checkCollision(
+                    projectile->getPosition(),
+                    projectile->getSize(),
+                    enemy->getPosition(),
+                    enemy->getSize()
+                )) {
+
+                    m_explosions.emplace_back(enemy->getPosition());
+                    enemy = m_enemies.erase(enemy);
+
+                    projectileHit = true;
+
+                    break;
+                }
+                else {
+                    ++enemy;
+                }
+            }
+
+            if (projectileHit) {
+                projectile = m_projectiles.erase(projectile);
+            }
+            else {
+                ++projectile;
+            }
+        }
+
         return !input.isKeyDown(engine::Key::Escape);
     }
 
@@ -134,6 +204,12 @@ namespace game {
         if (m_missileTexture) {
             for (const Projectile& projectile : m_projectiles) {
                 projectile.render(renderer, *m_missileTexture);
+            }
+        }
+
+        if (m_explosionTexture) {
+            for (const Explosion& explosion : m_explosions) {
+                explosion.render(renderer, *m_explosionTexture);
             }
         }
 

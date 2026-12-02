@@ -11,6 +11,7 @@
 #include <glm/vec2.hpp>
 #include "game/Enemy.h"
 #include <random>
+#include "game/Explosion.h"
 
 namespace game {
 
@@ -32,11 +33,13 @@ namespace game {
         engine::Texture* m_shipTexture = nullptr;
         engine::Texture* m_missileTexture = nullptr;
         engine::Texture* m_enemyTexture = nullptr;
+        engine::Texture* m_explosionTexture = nullptr;
 
         engine::Background m_background{ 1280.0f, 720.0f };
 
         std::vector<Projectile> m_projectiles;
         std::vector<Enemy> m_enemies;
+        std::vector<Explosion> m_explosions;
 
         glm::vec2 m_lastViewportSize{ 0.0f, 0.0f };
 

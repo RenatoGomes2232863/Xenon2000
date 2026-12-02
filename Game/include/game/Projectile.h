@@ -20,6 +20,9 @@ namespace game {
             const engine::Texture& texture
         ) const;
 
+        const glm::vec2& getPosition() const noexcept;
+        const glm::vec2& getSize() const noexcept;
+
     private:
         glm::vec2 m_position;
         float m_speed;

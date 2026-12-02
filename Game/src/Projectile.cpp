@@ -28,4 +28,11 @@ namespace game {
         );
     }
 
+    const glm::vec2& Projectile::getPosition() const noexcept {
+        return m_position;
+    }
+
+    const glm::vec2& Projectile::getSize() const noexcept {
+        return m_size;
+    }
 }

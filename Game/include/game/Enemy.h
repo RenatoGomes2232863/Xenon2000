@@ -17,6 +17,9 @@ namespace game {
             const engine::Texture& texture
         ) const;
 
+        const glm::vec2& getPosition() const noexcept;
+        const glm::vec2& getSize() const noexcept;
+
     private:
         glm::vec2 m_position;
         glm::vec2 m_size{ 64.0f, 32.0f };
