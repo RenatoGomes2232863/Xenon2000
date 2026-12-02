@@ -13,9 +13,18 @@ namespace game {
 
         const glm::vec2& getPosition() const noexcept;
 
+        int getAnimationFrame() const noexcept;
+
+
     private:
         glm::vec2 m_position;
         float m_speed;
+
+        float m_animationTimer = 0.0f;
+        int m_animationFrame = 3;
+        int m_animationFirstFrame = 3;
+
+        static constexpr float FRAME_DURATION = 0.12f;
     };
 
 }

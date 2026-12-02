@@ -26,12 +26,24 @@ namespace game {
 
     void Game::render(engine::Renderer& renderer) {
         if (m_shipTexture) {
+
+            int frame = m_player.getAnimationFrame();
+
+            if (frame >= 0 && frame <= 2) {
+                frame = 2 - frame;
+            }
+
+            const float frameWidth = 1.0f / 7.0f;
+
             renderer.drawTextureRegion(
                 *m_shipTexture,
                 m_player.getPosition(),
                 glm::vec2(64.0f, 64.0f),
-                glm::vec2(0.0f, 0.0f),
-                glm::vec2(1.0f / 7.0f, 1.0f)
+                glm::vec2(
+                    frame * frameWidth,
+                    0.0f
+                ),
+                glm::vec2(frameWidth, 1.0f)
             );
         }
     }
