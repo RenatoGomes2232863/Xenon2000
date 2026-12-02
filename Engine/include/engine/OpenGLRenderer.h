@@ -10,6 +10,10 @@ namespace engine {
         OpenGLRenderer();
         ~OpenGLRenderer() override;
 
+        std::unique_ptr<Texture> createTexture(
+            const std::string& filePath
+        ) override;
+
         OpenGLRenderer(const OpenGLRenderer&) = delete;
         OpenGLRenderer& operator=(const OpenGLRenderer&) = delete;
 
@@ -23,6 +27,14 @@ namespace engine {
             const Texture& texture,
             const glm::vec2& position,
             const glm::vec2& size
+        ) override;
+
+        void drawTextureRegion(
+            const Texture& texture,
+            const glm::vec2& position,
+            const glm::vec2& size,
+            const glm::vec2& uvPosition,
+            const glm::vec2& uvSize
         ) override;
 
     private:

@@ -198,7 +198,7 @@ namespace engine {
                 GL_ARRAY_BUFFER,
                 sizeof(vertices),
                 vertices,
-                GL_STATIC_DRAW
+                GL_DYNAMIC_DRAW
             );
 
             glVertexAttribPointer(
@@ -298,10 +298,27 @@ namespace engine {
         glBindVertexArray(0);
     }
 
+
     void OpenGLRenderer::drawTexture(
         const Texture& texture,
         const glm::vec2& position,
         const glm::vec2& size
+    ) {
+        drawTextureRegion(
+            texture,
+            position,
+            size,
+            glm::vec2(0.0f, 0.0f),
+            glm::vec2(1.0f, 1.0f)
+        );
+    }
+
+    void OpenGLRenderer::drawTextureRegion(
+        const Texture& texture,
+        const glm::vec2& position,
+        const glm::vec2& size,
+        const glm::vec2& uvPosition,
+        const glm::vec2& uvSize
     ) {
         const auto* openGLTexture =
             dynamic_cast<const OpenGLTexture*>(&texture);
@@ -318,6 +335,32 @@ namespace engine {
         if (viewport[2] <= 0 || viewport[3] <= 0) {
             return;
         }
+
+        const float u0 = uvPosition.x;
+        const float v0 = uvPosition.y;
+        const float u1 = u0 + uvSize.x;
+        const float v1 = v0 + uvSize.y;
+
+        const float vertices[] = {
+            -0.5f, -0.5f,    u0, v0,
+             0.5f, -0.5f,    u1, v0,
+             0.5f,  0.5f,    u1, v1,
+
+            -0.5f, -0.5f,    u0, v0,
+             0.5f,  0.5f,    u1, v1,
+            -0.5f,  0.5f,    u0, v1
+        };
+
+        glBindBuffer(GL_ARRAY_BUFFER, m_impl->vertexBuffer);
+
+        glBufferSubData(
+            GL_ARRAY_BUFFER,
+            0,
+            sizeof(vertices),
+            vertices
+        );
+
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
 
         glUseProgram(m_impl->shaderProgram);
 
@@ -350,6 +393,13 @@ namespace engine {
 
         glBindVertexArray(0);
         glBindTexture(GL_TEXTURE_2D, 0);
+    }
+
+
+    std::unique_ptr<Texture> OpenGLRenderer::createTexture(
+        const std::string& filePath
+    ) {
+        return std::make_unique<OpenGLTexture>(filePath);
     }
 
 }

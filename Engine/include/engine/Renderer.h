@@ -2,10 +2,12 @@
 
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
+#include <memory>
+#include <string>
 
 namespace engine {
 
-	class Texture;
+    class Texture;
 
     class Renderer {
     public:
@@ -21,6 +23,18 @@ namespace engine {
             const Texture& texture,
             const glm::vec2& position,
             const glm::vec2& size
+        ) = 0;
+
+        virtual void drawTextureRegion(
+            const Texture& texture,
+            const glm::vec2& position,
+            const glm::vec2& size,
+            const glm::vec2& uvPosition,
+            const glm::vec2& uvSize
+        ) = 0;
+
+        virtual std::unique_ptr<Texture> createTexture(
+            const std::string& filePath
         ) = 0;
     };
 

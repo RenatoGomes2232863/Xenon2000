@@ -107,10 +107,14 @@ namespace engine {
     Application::~Application() = default;
 
 
+
     int Application::run(
-        const UpdateCallback& update,
-        const RenderCallback& render
+        const Application::InitCallback& init,
+        const Application::UpdateCallback& update,
+        const Application::RenderCallback& render
     ) {
+        init(*m_impl->renderer);
+
         bool running = true;
         Uint64 lastCounter = SDL_GetPerformanceCounter();
 
@@ -205,6 +209,7 @@ namespace engine {
 
         return 0;
     }
+
 
 
     const Input& Application::getInput() const noexcept {

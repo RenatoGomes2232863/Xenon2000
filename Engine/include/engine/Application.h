@@ -10,6 +10,9 @@ namespace engine {
 
     class Application {
     public:
+        using InitCallback =
+            std::function<void(Renderer&)>;
+
         using UpdateCallback =
             std::function<bool(const Input&, float)>;
 
@@ -23,6 +26,7 @@ namespace engine {
         Application& operator=(const Application&) = delete;
 
         int run(
+            const InitCallback& init,
             const UpdateCallback& update,
             const RenderCallback& render
         );
