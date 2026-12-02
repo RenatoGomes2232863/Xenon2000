@@ -3,8 +3,7 @@
 #include "game/Player.h"
 #include <engine/Input.h>
 #include <engine/Renderer.h>
-#include <engine/Texture.h>
-
+#include <engine/ResourceManager.h>
 #include <memory>
 
 namespace game {
@@ -21,7 +20,8 @@ namespace game {
 
     private:
         Player m_player;
-        std::unique_ptr<engine::Texture> m_shipTexture;
+        engine::ResourceManager m_resources;
+        engine::Texture* m_shipTexture = nullptr;
     };
 
 }

@@ -4,7 +4,8 @@
 namespace game {
 
     void Game::initialize(engine::Renderer& renderer) {
-        m_shipTexture = renderer.createTexture(
+        m_shipTexture = &m_resources.loadTexture(
+            renderer,
             "Assets/Ship1.bmp"
         );
 
