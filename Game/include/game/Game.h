@@ -53,6 +53,14 @@ namespace game {
 
         static constexpr float ENEMY_SPAWN_INTERVAL = 2.0f;
         static constexpr float ENEMY_SPEED = 100.0f;
+
+        float m_invulnerabilityTimer = 0.0f;
+
+        static constexpr float INVULNERABILITY_DURATION = 1.0f;
+
+        bool m_gameOver = false;
+
+        void restart();
     };
 
 }

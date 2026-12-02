@@ -89,4 +89,21 @@ namespace game {
         m_position = position;
     }
     
+    void Player::takeDamage(int amount) {
+        if (amount > 0) {
+            m_health -= amount;
+
+            if (m_health < 0) {
+                m_health = 0;
+            }
+        }
+    }
+
+    int Player::getHealth() const noexcept {
+        return m_health;
+    }
+
+    bool Player::isAlive() const noexcept {
+        return m_health > 0;
+    }
 }

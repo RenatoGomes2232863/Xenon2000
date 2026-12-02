@@ -18,8 +18,10 @@ namespace game {
         const glm::vec2& getPosition() const noexcept;
 
         int getAnimationFrame() const noexcept;
-
         void setPosition(const glm::vec2& position);
+        void takeDamage(int amount);
+        int getHealth() const noexcept;
+        bool isAlive() const noexcept;
 
 
     private:
@@ -29,6 +31,7 @@ namespace game {
         float m_animationTimer = 0.0f;
         int m_animationFrame = 3;
         int m_animationFirstFrame = 3;
+        int m_health = 3;
 
         static constexpr float FRAME_DURATION = 0.12f;
     };

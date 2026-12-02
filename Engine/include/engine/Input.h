@@ -16,6 +16,7 @@ namespace engine {
         Down,
         Left,
         Right,
+        R,
         Count
     };
 

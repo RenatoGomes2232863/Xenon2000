@@ -173,6 +173,9 @@ namespace engine {
                     case SDLK_RIGHT:
                         m_impl->input.setKeyDown(Key::Right, pressed);
                         break;
+                    case SDLK_R:
+                        m_impl->input.setKeyDown(Key::R, pressed);
+                        break;
                     default:
                         break;
                     }
