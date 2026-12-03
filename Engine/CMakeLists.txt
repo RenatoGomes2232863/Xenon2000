@@ -5,6 +5,7 @@ add_library(Engine STATIC
     src/OpenGLTexture.cpp
     src/ResourceManager.cpp
     src/Background.cpp
+    src/PhysicsWorld.cpp
 )
 
 target_include_directories(Engine

@@ -59,4 +59,36 @@ namespace game {
         return m_size;
     }
 
+    void Enemy::createPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody != 0) {
+            return;
+        }
+
+        m_physicsBody = world.createBox(
+            m_position,
+            m_size,
+            engine::PhysicsBodyType::Dynamic
+        );
+    }
+
+    void Enemy::syncPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody == 0) {
+            return;
+        }
+
+        world.setPosition(m_physicsBody, m_position);
+    }
+
+    void Enemy::destroyPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody == 0) {
+            return;
+        }
+
+        world.destroyBody(m_physicsBody);
+        m_physicsBody = 0;
+    }
+
+    engine::PhysicsBodyHandle Enemy::getPhysicsBodyHandle() const noexcept {
+        return m_physicsBody;
+    }
 }

@@ -35,4 +35,39 @@ namespace game {
     const glm::vec2& Projectile::getSize() const noexcept {
         return m_size;
     }
+
+    void Projectile::createPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody != 0) {
+            return;
+        }
+
+        m_physicsBody = world.createBox(
+            m_position,
+            m_size,
+            engine::PhysicsBodyType::Dynamic,
+            true
+        );
+    }
+
+    void Projectile::syncPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody == 0) {
+            return;
+        }
+
+        world.setPosition(m_physicsBody, m_position);
+    }
+
+    void Projectile::destroyPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody == 0) {
+            return;
+        }
+
+        world.destroyBody(m_physicsBody);
+        m_physicsBody = 0;
+    }
+
+    engine::PhysicsBodyHandle Projectile::getPhysicsBodyHandle() const noexcept {
+        return m_physicsBody;
+    }
+
 }

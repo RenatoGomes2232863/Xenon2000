@@ -4,7 +4,6 @@
 #include <engine/Input.h>
 #include <engine/Renderer.h>
 #include <engine/ResourceManager.h>
-#include <memory>
 #include <engine/Background.h>
 #include "game/Projectile.h"
 #include <vector>
@@ -12,6 +11,7 @@
 #include "game/Enemy.h"
 #include <random>
 #include "game/Explosion.h"
+#include <engine/PhysicsWorld.h>
 
 namespace game {
 
@@ -61,6 +61,8 @@ namespace game {
         bool m_gameOver = false;
 
         void restart();
+
+        engine::PhysicsWorld m_physicsWorld;
     };
 
 }

@@ -2,6 +2,7 @@
 
 #include <engine/Input.h>
 #include <glm/vec2.hpp>
+#include <engine/PhysicsWorld.h>
 
 namespace game {
 
@@ -23,6 +24,11 @@ namespace game {
         int getHealth() const noexcept;
         bool isAlive() const noexcept;
 
+        void createPhysicsBody(engine::PhysicsWorld& world);
+        void syncPhysicsBody(engine::PhysicsWorld& world);
+        engine::PhysicsBodyHandle getPhysicsBodyHandle() const noexcept;
+        void resetPhysicsBody(engine::PhysicsWorld& world);
+
 
     private:
         glm::vec2 m_position;
@@ -34,6 +40,9 @@ namespace game {
         int m_health = 3;
 
         static constexpr float FRAME_DURATION = 0.12f;
+        static constexpr float PLAYER_SIZE = 64.0f;
+
+        engine::PhysicsBodyHandle m_physicsBody = 0;
     };
 
 }

@@ -2,23 +2,8 @@
 #include <stdexcept>
 #include <algorithm>
 #include <glm/vec2.hpp>
-#include <cmath>
 
 namespace {
-
-    bool checkCollision(
-        const glm::vec2& positionA,
-        const glm::vec2& sizeA,
-        const glm::vec2& positionB,
-        const glm::vec2& sizeB
-    ) {
-        return
-            std::abs(positionA.x - positionB.x) <
-            (sizeA.x + sizeB.x) * 0.5f
-            &&
-            std::abs(positionA.y - positionB.y) <
-            (sizeA.y + sizeB.y) * 0.5f;
-    }
 
 
     void drawBitmapText(
@@ -159,6 +144,8 @@ namespace game {
         }
 
         m_lastViewportSize = renderer.getViewportSize();
+
+        m_player.createPhysicsBody(m_physicsWorld);
     }
 
     bool Game::update(
@@ -176,7 +163,9 @@ namespace game {
         }
 
         m_player.update(input, deltaTime, m_lastViewportSize);
+        m_player.syncPhysicsBody(m_physicsWorld);
         m_background.update(deltaTime);
+        
 
         if (m_invulnerabilityTimer > 0.0f) {
             m_invulnerabilityTimer -= deltaTime;
@@ -203,6 +192,9 @@ namespace game {
                     glm::vec2(spawnX, -16.0f),
                     ENEMY_SPEED
                 );
+
+                m_enemies.back().createPhysicsBody(m_physicsWorld);
+
             }
         }
 
@@ -221,33 +213,46 @@ namespace game {
                 500.0f
             );
 
+            m_projectiles.back().createPhysicsBody(m_physicsWorld);
             m_fireCooldown = FIRE_INTERVAL;
         }
 
-        m_projectiles.erase(
-            std::remove_if(
-                m_projectiles.begin(),
-                m_projectiles.end(),
-                [deltaTime](Projectile& projectile) {
-                    return !projectile.update(deltaTime);
-                }
-            ),
-            m_projectiles.end()
-        );
+        for (auto it = m_projectiles.begin();
+            it != m_projectiles.end();) {
 
-        m_enemies.erase(
-            std::remove_if(
-                m_enemies.begin(),
-                m_enemies.end(),
-                [deltaTime, this](Enemy& enemy) {
-                    return !enemy.update(
-                        deltaTime,
-                        m_lastViewportSize.y
-                    );
-                }
-            ),
-            m_enemies.end()
-        );
+            const bool alive = it->update(deltaTime);
+
+            it->syncPhysicsBody(m_physicsWorld);
+
+            if (!alive) {
+                it->destroyPhysicsBody(m_physicsWorld);
+                it = m_projectiles.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
+
+        for (auto it = m_enemies.begin();
+            it != m_enemies.end();) {
+
+            const bool alive = it->update(
+                deltaTime,
+                m_lastViewportSize.y
+            );
+
+            it->syncPhysicsBody(m_physicsWorld);
+
+            if (!alive) {
+                it->destroyPhysicsBody(m_physicsWorld);
+                it = m_enemies.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
+
+        m_physicsWorld.step(deltaTime);
 
         m_explosions.erase(
             std::remove_if(
@@ -259,59 +264,62 @@ namespace game {
             ),
             m_explosions.end()
         );
+        for (const engine::PhysicsContact& contact :
+            m_physicsWorld.getContacts()) {
 
-        for (auto projectile = m_projectiles.begin();
-            projectile != m_projectiles.end();) {
+            auto enemy = std::find_if(
+                m_enemies.begin(),
+                m_enemies.end(),
+                [&contact](const Enemy& candidate) {
+                    const auto handle = candidate.getPhysicsBodyHandle();
 
-            bool projectileHit = false;
-
-            for (auto enemy = m_enemies.begin();
-                enemy != m_enemies.end();) {
-
-                if (checkCollision(
-                    projectile->getPosition(),
-                    projectile->getSize(),
-                    enemy->getPosition(),
-                    enemy->getSize()
-                )) {
-
-                    m_explosions.emplace_back(enemy->getPosition());
-                    enemy = m_enemies.erase(enemy);
-
-                    projectileHit = true;
-
-                    break;
+                    return handle == contact.bodyA ||
+                        handle == contact.bodyB;
                 }
-                else {
-                    ++enemy;
-                }
+            );
+
+            if (enemy == m_enemies.end()) {
+                continue;
             }
 
-            if (projectileHit) {
-                projectile = m_projectiles.erase(projectile);
-            }
-            else {
-                ++projectile;
-            }
-        }
+            const engine::PhysicsBodyHandle enemyHandle =
+                enemy->getPhysicsBodyHandle();
 
-        if (m_invulnerabilityTimer <= 0.0f) {
-            for (auto enemy = m_enemies.begin(); enemy != m_enemies.end();) {
-                if (checkCollision(
-                    m_player.getPosition(),
-                    glm::vec2(64.0f, 64.0f),
-                    enemy->getPosition(),
-                    enemy->getSize()
-                )) {
-                    m_player.takeDamage(1);
-                    m_invulnerabilityTimer = INVULNERABILITY_DURATION;
+            const engine::PhysicsBodyHandle otherHandle =
+                (contact.bodyA == enemyHandle)
+                ? contact.bodyB
+                : contact.bodyA;
 
-                    enemy = m_enemies.erase(enemy);
-                    break;
+            auto projectile = std::find_if(
+                m_projectiles.begin(),
+                m_projectiles.end(),
+                [otherHandle](const Projectile& candidate) {
+                    return candidate.getPhysicsBodyHandle() == otherHandle;
                 }
-                else {
-                    ++enemy;
-                }
+            );
+
+            if (projectile != m_projectiles.end()) {
+
+                m_explosions.emplace_back(enemy->getPosition());
+
+                projectile->destroyPhysicsBody(m_physicsWorld);
+                enemy->destroyPhysicsBody(m_physicsWorld);
+
+                m_projectiles.erase(projectile);
+                m_enemies.erase(enemy);
+
+                continue;
+            }
+
+            if (otherHandle == m_player.getPhysicsBodyHandle() &&
+                m_invulnerabilityTimer <= 0.0f) {
+
+                m_player.takeDamage(1);
+
+                m_invulnerabilityTimer = INVULNERABILITY_DURATION;
+
+                enemy->destroyPhysicsBody(m_physicsWorld);
+                m_enemies.erase(enemy);
             }
         }
 
@@ -433,7 +441,16 @@ namespace game {
     }
 
     void Game::restart() {
-        m_player = Player();
+
+        m_player.resetPhysicsBody(m_physicsWorld);
+
+        for (Projectile& projectile : m_projectiles) {
+            projectile.destroyPhysicsBody(m_physicsWorld);
+        }
+
+        for (Enemy& enemy : m_enemies) {
+            enemy.destroyPhysicsBody(m_physicsWorld);
+        }
 
         m_projectiles.clear();
         m_enemies.clear();

@@ -34,7 +34,10 @@ namespace game {
 
         m_position += direction * m_speed * deltaTime;
 
-        const glm::vec2 halfSize(32.0f, 32.0f);
+        const glm::vec2 halfSize(
+            PLAYER_SIZE * 0.5f,
+            PLAYER_SIZE * 0.5f
+        );
 
         if (viewportSize.x > 0.0f && viewportSize.y > 0.0f) {
             m_position.x = std::clamp(
@@ -105,5 +108,46 @@ namespace game {
 
     bool Player::isAlive() const noexcept {
         return m_health > 0;
+    }
+
+    void Player::createPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody != 0) {
+            return;
+        }
+
+        m_physicsBody = world.createBox(
+            m_position,
+            glm::vec2(PLAYER_SIZE, PLAYER_SIZE),
+            engine::PhysicsBodyType::Kinematic,
+            true
+        );
+    }
+
+    void Player::syncPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody == 0) {
+            return;
+        }
+
+        world.setPosition(m_physicsBody, m_position);
+    }
+
+    void Player::resetPhysicsBody(engine::PhysicsWorld& world) {
+        if (m_physicsBody != 0) {
+            world.destroyBody(m_physicsBody);
+            m_physicsBody = 0;
+        }
+
+        m_position = glm::vec2(640.0f, 360.0f);
+        m_health = 3;
+
+        m_animationTimer = 0.0f;
+        m_animationFrame = 3;
+        m_animationFirstFrame = 3;
+
+        createPhysicsBody(world);
+    }
+
+    engine::PhysicsBodyHandle Player::getPhysicsBodyHandle() const noexcept {
+        return m_physicsBody;
     }
 }
