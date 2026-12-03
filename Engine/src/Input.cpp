@@ -1,4 +1,5 @@
 #include "engine/Input.h"
+#include <algorithm>
 
 namespace engine {
 
@@ -53,6 +54,19 @@ namespace engine {
         }
 
         m_keys[index] = pressed;
+    }
+
+    float Input::getMovementAxisX() const noexcept {
+        return m_movementAxisX;
+    }
+
+    float Input::getMovementAxisY() const noexcept {
+        return m_movementAxisY;
+    }
+
+    void Input::setMovementAxis(float x, float y) noexcept {
+        m_movementAxisX = std::clamp(x, -1.0f, 1.0f);
+        m_movementAxisY = std::clamp(y, -1.0f, 1.0f);
     }
 
 }

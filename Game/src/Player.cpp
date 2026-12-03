@@ -16,19 +16,30 @@ namespace game {
     ) {
         glm::vec2 direction(0.0f, 0.0f);
 
-        if (input.isKeyDown(engine::Key::W))
+        if (input.isKeyDown(engine::Key::W) ||
+            input.isKeyDown(engine::Key::Up)) {
             direction.y -= 1.0f;
+        }
 
-        if (input.isKeyDown(engine::Key::S))
+        if (input.isKeyDown(engine::Key::S) ||
+            input.isKeyDown(engine::Key::Down)) {
             direction.y += 1.0f;
+        }
 
-        if (input.isKeyDown(engine::Key::A))
+        if (input.isKeyDown(engine::Key::A) ||
+            input.isKeyDown(engine::Key::Left)) {
             direction.x -= 1.0f;
+        }
 
-        if (input.isKeyDown(engine::Key::D))
+        if (input.isKeyDown(engine::Key::D) ||
+            input.isKeyDown(engine::Key::Right)) {
             direction.x += 1.0f;
+        }
 
-        if (glm::length(direction) > 0.0f) {
+        direction.x += input.getMovementAxisX();
+        direction.y += input.getMovementAxisY();
+
+        if (glm::length(direction) > 1.0f) {
             direction = glm::normalize(direction);
         }
 
@@ -55,12 +66,10 @@ namespace game {
 
         int firstFrame = 3;
 
-        if (input.isKeyDown(engine::Key::A) &&
-            !input.isKeyDown(engine::Key::D)) {
+        if (direction.x < -0.1f) {
             firstFrame = 0;
         }
-        else if (input.isKeyDown(engine::Key::D) &&
-            !input.isKeyDown(engine::Key::A)) {
+        else if (direction.x > 0.1f) {
             firstFrame = 4;
         }
 
@@ -91,7 +100,7 @@ namespace game {
     void Player::setPosition(const glm::vec2& position) {
         m_position = position;
     }
-    
+
     void Player::takeDamage(int amount) {
         if (amount > 0) {
             m_health -= amount;
@@ -150,4 +159,5 @@ namespace game {
     engine::PhysicsBodyHandle Player::getPhysicsBodyHandle() const noexcept {
         return m_physicsBody;
     }
+
 }

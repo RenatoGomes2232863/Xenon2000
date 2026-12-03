@@ -30,11 +30,18 @@ namespace engine {
 
         void setKeyDown(Key key, bool pressed) noexcept;
 
+        float getMovementAxisX() const noexcept;
+        float getMovementAxisY() const noexcept;
+
+        void setMovementAxis(float x, float y) noexcept;
 
     private:
         std::array<bool, static_cast<std::size_t>(Key::Count)> m_keys{};
         std::array<bool, static_cast<std::size_t>(Key::Count)> m_pressedKeys{};
         std::array<bool, static_cast<std::size_t>(Key::Count)> m_releasedKeys{};
+
+        float m_movementAxisX = 0.0f;
+        float m_movementAxisY = 0.0f;
     };
 
 }
