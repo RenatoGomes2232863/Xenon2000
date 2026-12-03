@@ -5,6 +5,8 @@ add_executable(Xenon2000
     src/Projectile.cpp
     src/Enemy.cpp
     src/Explosion.cpp
+    src/Loner.cpp
+    src/EnemyProjectile.cpp
 )
 
 target_include_directories(Xenon2000

@@ -137,6 +137,16 @@ namespace game {
             "Assets/explode64.bmp"
         );
 
+        m_lonerTexture = &m_resources.loadTexture(
+            renderer,
+            "Assets/LonerA.bmp"
+        );
+
+        m_enemyProjectileTexture = &m_resources.loadTexture(
+            renderer,
+            "Assets/EnWeap6.bmp"
+        );
+
         if (!m_shipTexture) {
             throw std::runtime_error(
                 "Failed to load spaceship texture."
@@ -198,6 +208,55 @@ namespace game {
             }
         }
 
+        m_lonerSpawnTimer += deltaTime;
+
+        if (m_loners.empty() &&
+            m_lonerSpawnTimer >= LONER_SPAWN_INTERVAL) {
+
+            const glm::vec2 position(
+                32.0f,
+                100.0f
+            );
+
+            m_loners.emplace_back(position, LONER_SPEED);
+
+            m_loners.back().createPhysicsBody(m_physicsWorld);
+
+            m_lonerSpawnTimer = 0.0f;
+        }
+
+        if (!m_loners.empty()) {
+
+            m_lonerFireTimer += deltaTime;
+
+            for (auto& loner : m_loners) {
+
+                loner.update(deltaTime, m_lastViewportSize.x);
+                loner.syncPhysicsBody(m_physicsWorld);
+
+                if (m_lonerFireTimer >= LONER_FIRE_INTERVAL) {
+
+                    const glm::vec2 firingPosition =
+                        loner.getPosition() + glm::vec2(0.0f, 32.0f);
+
+                    m_enemyProjectiles.emplace_back(
+                        firingPosition,
+                        m_player.getPosition(),
+                        LONER_PROJECTILE_SPEED
+                    );
+
+                    m_enemyProjectiles.back().createPhysicsBody(m_physicsWorld);
+
+                    m_lonerFireTimer = 0.0f;
+                }
+            }
+
+        }
+        else {
+            m_lonerFireTimer = 0.0f;
+        }
+
+
         if (m_fireCooldown > 0.0f) {
             m_fireCooldown -= deltaTime;
         }
@@ -252,6 +311,21 @@ namespace game {
             }
         }
 
+        for (auto it = m_enemyProjectiles.begin();
+            it != m_enemyProjectiles.end();) {
+
+            if (!it->update(deltaTime, m_lastViewportSize)) {
+
+                it->destroyPhysicsBody(m_physicsWorld);
+                it = m_enemyProjectiles.erase(it);
+            }
+            else {
+
+                it->syncPhysicsBody(m_physicsWorld);
+                ++it;
+            }
+        }
+
         m_physicsWorld.step(deltaTime);
 
         m_explosions.erase(
@@ -264,8 +338,106 @@ namespace game {
             ),
             m_explosions.end()
         );
-        for (const engine::PhysicsContact& contact :
-            m_physicsWorld.getContacts()) {
+        for (const engine::PhysicsContact& contact : m_physicsWorld.getContacts()) {
+
+            const auto playerHandle = m_player.getPhysicsBodyHandle();
+
+            if (contact.bodyA == playerHandle ||
+                contact.bodyB == playerHandle) {
+
+                const auto otherHandle =
+                    (contact.bodyA == playerHandle)
+                    ? contact.bodyB
+                    : contact.bodyA;
+
+                auto enemyProjectile = std::find_if(
+                    m_enemyProjectiles.begin(),
+                    m_enemyProjectiles.end(),
+                    [otherHandle](const EnemyProjectile& projectile) {
+                        return projectile.getPhysicsBodyHandle() == otherHandle;
+                    }
+                );
+
+                if (enemyProjectile != m_enemyProjectiles.end()) {
+
+                    m_explosions.emplace_back(enemyProjectile->getPosition());
+
+                    enemyProjectile->destroyPhysicsBody(m_physicsWorld);
+
+                    m_enemyProjectiles.erase(enemyProjectile);
+
+                    if (m_invulnerabilityTimer <= 0.0f) {
+                        m_player.takeDamage(1);
+                        m_invulnerabilityTimer = INVULNERABILITY_DURATION;
+                    }
+
+                    continue;
+                }
+            }
+
+            auto loner = std::find_if(
+                m_loners.begin(),
+                m_loners.end(),
+                [&contact](const Loner& candidate) {
+                    const auto handle = candidate.getPhysicsBodyHandle();
+
+                    return handle == contact.bodyA ||
+                        handle == contact.bodyB;
+                }
+            );
+
+
+            if (loner != m_loners.end()) {
+
+                const auto lonerHandle = loner->getPhysicsBodyHandle();
+
+                const auto otherHandle =
+                    (contact.bodyA == lonerHandle)
+                    ? contact.bodyB
+                    : contact.bodyA;
+
+                auto projectile = std::find_if(
+                    m_projectiles.begin(),
+                    m_projectiles.end(),
+                    [otherHandle](const Projectile& candidate) {
+                        return candidate.getPhysicsBodyHandle() == otherHandle;
+                    }
+                );
+
+                if (projectile != m_projectiles.end()) {
+
+                    m_explosions.emplace_back(loner->getPosition());
+
+                    projectile->destroyPhysicsBody(m_physicsWorld);
+                    loner->destroyPhysicsBody(m_physicsWorld);
+
+                    m_projectiles.erase(projectile);
+                    m_loners.erase(loner);
+
+                    m_lonerFireTimer = 0.0f;
+
+                    continue;
+                }
+
+                if (otherHandle == m_player.getPhysicsBodyHandle()) {
+
+                    if (m_invulnerabilityTimer <= 0.0f) {
+
+                        m_player.takeDamage(1);
+                        m_invulnerabilityTimer = INVULNERABILITY_DURATION;
+
+                        m_explosions.emplace_back(loner->getPosition());
+
+                        loner->destroyPhysicsBody(m_physicsWorld);
+                        m_loners.erase(loner);
+
+                        m_lonerFireTimer = 0.0f;
+                    }
+
+                    continue;
+                }
+            }
+
 
             auto enemy = std::find_if(
                 m_enemies.begin(),
@@ -358,9 +530,21 @@ namespace game {
             }
         }
 
+        if (m_lonerTexture != nullptr) {
+            for (const auto& loner : m_loners) {
+                loner.render(renderer, *m_lonerTexture);
+            }
+        }
+
         if (m_missileTexture) {
             for (const Projectile& projectile : m_projectiles) {
                 projectile.render(renderer, *m_missileTexture);
+            }
+        }
+
+        if (m_enemyProjectileTexture != nullptr) {
+            for (const auto& projectile : m_enemyProjectiles) {
+                projectile.render(renderer, *m_enemyProjectileTexture);
             }
         }
 
@@ -451,6 +635,21 @@ namespace game {
         for (Enemy& enemy : m_enemies) {
             enemy.destroyPhysicsBody(m_physicsWorld);
         }
+
+        for (auto& loner : m_loners) {
+            loner.destroyPhysicsBody(m_physicsWorld);
+        }
+
+        for (auto& projectile : m_enemyProjectiles) {
+            projectile.destroyPhysicsBody(m_physicsWorld);
+        }
+
+        m_enemyProjectiles.clear();
+
+        m_lonerFireTimer = 0.0f;
+
+        m_loners.clear();
+        m_lonerSpawnTimer = 0.0f;
 
         m_projectiles.clear();
         m_enemies.clear();

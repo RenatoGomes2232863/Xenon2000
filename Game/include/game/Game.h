@@ -12,6 +12,8 @@
 #include <random>
 #include "game/Explosion.h"
 #include <engine/PhysicsWorld.h>
+#include "game/Loner.h"
+#include "game/EnemyProjectile.h"
 
 namespace game {
 
@@ -34,12 +36,16 @@ namespace game {
         engine::Texture* m_missileTexture = nullptr;
         engine::Texture* m_enemyTexture = nullptr;
         engine::Texture* m_explosionTexture = nullptr;
+        engine::Texture* m_lonerTexture = nullptr;
+        engine::Texture* m_enemyProjectileTexture = nullptr;
 
         engine::Background m_background{ 1280.0f, 720.0f };
 
         std::vector<Projectile> m_projectiles;
         std::vector<Enemy> m_enemies;
         std::vector<Explosion> m_explosions;
+        std::vector<Loner> m_loners;
+        std::vector<EnemyProjectile> m_enemyProjectiles;
 
         glm::vec2 m_lastViewportSize{ 0.0f, 0.0f };
 
@@ -63,6 +69,16 @@ namespace game {
         void restart();
 
         engine::PhysicsWorld m_physicsWorld;
+
+        float m_lonerSpawnTimer = 0.0f;
+
+        static constexpr float LONER_SPAWN_INTERVAL = 8.0f;
+        static constexpr float LONER_SPEED = 100.0f;
+
+        float m_lonerFireTimer = 0.0f;
+
+        static constexpr float LONER_FIRE_INTERVAL = 2.0f;
+        static constexpr float LONER_PROJECTILE_SPEED = 250.0f;
     };
 
 }
