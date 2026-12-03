@@ -16,13 +16,15 @@ namespace engine {
         virtual void drawRectangle(
             const glm::vec2& position,
             const glm::vec2& size,
-            const glm::vec4& color
+            const glm::vec4& color,
+            float rotation = 0.0f
         ) = 0;
 
         virtual void drawTexture(
             const Texture& texture,
             const glm::vec2& position,
-            const glm::vec2& size
+            const glm::vec2& size,
+            float rotation = 0.0f
         ) = 0;
 
         virtual void drawTextureRegion(
@@ -30,7 +32,8 @@ namespace engine {
             const glm::vec2& position,
             const glm::vec2& size,
             const glm::vec2& uvPosition,
-            const glm::vec2& uvSize
+            const glm::vec2& uvSize,
+            float rotation = 0.0f
         ) = 0;
 
         virtual glm::vec2 getViewportSize() const = 0;

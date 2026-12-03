@@ -43,6 +43,8 @@ namespace game {
 
         static constexpr int FRAME_COUNT = 8;
         static constexpr float FRAME_DURATION = 0.08f;
+        
+        float m_rotation = 0.0f;
     };
 
 }

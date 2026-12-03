@@ -23,6 +23,7 @@ namespace game {
         void takeDamage(int amount);
         int getHealth() const noexcept;
         bool isAlive() const noexcept;
+        float getRotation() const noexcept;
 
         void createPhysicsBody(engine::PhysicsWorld& world);
         void syncPhysicsBody(engine::PhysicsWorld& world);
@@ -38,6 +39,7 @@ namespace game {
         int m_animationFrame = 3;
         int m_animationFirstFrame = 3;
         int m_health = 3;
+        float m_rotation = 0.0f;
 
         static constexpr float FRAME_DURATION = 0.12f;
         static constexpr float PLAYER_SIZE = 64.0f;

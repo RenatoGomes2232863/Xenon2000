@@ -1,5 +1,6 @@
 #include "game/EnemyProjectile.h"
 #include <glm/geometric.hpp>
+#include <cmath>
 
 namespace game {
 
@@ -62,12 +63,18 @@ namespace game {
             1.0f
         );
 
+        const float rotation = std::atan2(
+            m_velocity.y,
+            m_velocity.x
+        );
+
         renderer.drawTextureRegion(
             texture,
             m_position,
             m_size,
             uvPosition,
-            uvSize
+            uvSize,
+            rotation
         );
     }
 

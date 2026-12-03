@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 
 namespace engine {
@@ -38,27 +40,21 @@ namespace engine {
 
         GLuint createShaderProgram() {
             const char* vertexSource = R"(
-        #version 330 core
+    #version 330 core
 
-        layout (location = 0) in vec2 aPosition;
-        layout (location = 1) in vec2 aTexCoord;
+    layout (location = 0) in vec2 aPosition;
+    layout (location = 1) in vec2 aTexCoord;
 
-        uniform vec2 uPosition;
-        uniform vec2 uSize;
-        uniform vec2 uViewportSize;
+    uniform mat4 uProjection;
+    uniform mat4 uModel;
 
-        out vec2 TexCoord;
+    out vec2 TexCoord;
 
-        void main() {
-            vec2 pixelPosition = uPosition + aPosition * uSize;
-
-            float x = (pixelPosition.x / uViewportSize.x) * 2.0 - 1.0;
-            float y = 1.0 - (pixelPosition.y / uViewportSize.y) * 2.0;
-
-            gl_Position = vec4(x, y, 0.0, 1.0);
-            TexCoord = aTexCoord;
-        }
-    )";
+    void main() {
+        gl_Position = uProjection * uModel * vec4(aPosition, 0.0, 1.0);
+        TexCoord = aTexCoord;
+    }
+)";
 
             const char* fragmentSource = R"(
         #version 330 core
@@ -144,12 +140,60 @@ namespace engine {
         GLuint vertexBuffer = 0;
         GLuint shaderProgram = 0;
 
-        GLint positionLocation = -1;
-        GLint sizeLocation = -1;
-        GLint viewportLocation = -1;
+        GLint projectionLocation = -1;
+        GLint modelLocation = -1;
         GLint colorLocation = -1;
         GLint useTextureLocation = -1;
         GLint textureLocation = -1;
+
+        void setTransform(
+            const glm::vec2& position,
+            const glm::vec2& size,
+            float rotation,
+            float viewportWidth,
+            float viewportHeight
+        ) {
+            const glm::mat4 projection = glm::ortho(
+                0.0f,
+                viewportWidth,
+                viewportHeight,
+                0.0f,
+                -1.0f,
+                1.0f
+            );
+
+            glm::mat4 model(1.0f);
+
+            model = glm::translate(
+                model,
+                glm::vec3(position, 0.0f)
+            );
+
+            model = glm::rotate(
+                model,
+                rotation,
+                glm::vec3(0.0f, 0.0f, 1.0f)
+            );
+
+            model = glm::scale(
+                model,
+                glm::vec3(size, 1.0f)
+            );
+
+            glUniformMatrix4fv(
+                projectionLocation,
+                1,
+                GL_FALSE,
+                glm::value_ptr(projection)
+            );
+
+            glUniformMatrix4fv(
+                modelLocation,
+                1,
+                GL_FALSE,
+                glm::value_ptr(model)
+            );
+        }
 
         Impl() {
             const float vertices[] = {
@@ -164,16 +208,12 @@ namespace engine {
 
             shaderProgram = createShaderProgram();
 
-            positionLocation = glGetUniformLocation(
-                shaderProgram, "uPosition"
+            projectionLocation = glGetUniformLocation(
+                shaderProgram, "uProjection"
             );
 
-            sizeLocation = glGetUniformLocation(
-                shaderProgram, "uSize"
-            );
-
-            viewportLocation = glGetUniformLocation(
-                shaderProgram, "uViewportSize"
+            modelLocation = glGetUniformLocation(
+                shaderProgram, "uModel"
             );
 
             colorLocation = glGetUniformLocation(
@@ -251,10 +291,12 @@ namespace engine {
 
     OpenGLRenderer::~OpenGLRenderer() = default;
 
+
     void OpenGLRenderer::drawRectangle(
         const glm::vec2& position,
         const glm::vec2& size,
-        const glm::vec4& color
+        const glm::vec4& color,
+        float rotation
     ) {
         GLint viewport[4] = {};
         glGetIntegerv(GL_VIEWPORT, viewport);
@@ -265,25 +307,15 @@ namespace engine {
 
         glUseProgram(m_impl->shaderProgram);
 
-        glUniform1i(m_impl->useTextureLocation, GL_FALSE);
-
-        glUniform2f(
-            m_impl->positionLocation,
-            position.x,
-            position.y
-        );
-
-        glUniform2f(
-            m_impl->sizeLocation,
-            size.x,
-            size.y
-        );
-
-        glUniform2f(
-            m_impl->viewportLocation,
+        m_impl->setTransform(
+            position,
+            size,
+            rotation,
             static_cast<float>(viewport[2]),
             static_cast<float>(viewport[3])
         );
+
+        glUniform1i(m_impl->useTextureLocation, GL_FALSE);
 
         glUniform4f(
             m_impl->colorLocation,
@@ -299,26 +331,33 @@ namespace engine {
     }
 
 
+
+
     void OpenGLRenderer::drawTexture(
         const Texture& texture,
         const glm::vec2& position,
-        const glm::vec2& size
+        const glm::vec2& size,
+        float rotation
     ) {
         drawTextureRegion(
             texture,
             position,
             size,
             glm::vec2(0.0f, 0.0f),
-            glm::vec2(1.0f, 1.0f)
+            glm::vec2(1.0f, 1.0f),
+            rotation
         );
     }
+
+
 
     void OpenGLRenderer::drawTextureRegion(
         const Texture& texture,
         const glm::vec2& position,
         const glm::vec2& size,
         const glm::vec2& uvPosition,
-        const glm::vec2& uvSize
+        const glm::vec2& uvSize,
+        float rotation
     ) {
         const auto* openGLTexture =
             dynamic_cast<const OpenGLTexture*>(&texture);
@@ -364,26 +403,16 @@ namespace engine {
 
         glUseProgram(m_impl->shaderProgram);
 
-        glUniform1i(m_impl->useTextureLocation, GL_TRUE);
-        glUniform1i(m_impl->textureLocation, 0);
-
-        glUniform2f(
-            m_impl->positionLocation,
-            position.x,
-            position.y
-        );
-
-        glUniform2f(
-            m_impl->sizeLocation,
-            size.x,
-            size.y
-        );
-
-        glUniform2f(
-            m_impl->viewportLocation,
+        m_impl->setTransform(
+            position,
+            size,
+            rotation,
             static_cast<float>(viewport[2]),
             static_cast<float>(viewport[3])
         );
+
+        glUniform1i(m_impl->useTextureLocation, GL_TRUE);
+        glUniform1i(m_impl->textureLocation, 0);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, openGLTexture->getTextureId());
@@ -394,6 +423,7 @@ namespace engine {
         glBindVertexArray(0);
         glBindTexture(GL_TEXTURE_2D, 0);
     }
+
 
     glm::vec2 OpenGLRenderer::getViewportSize() const {
         GLint viewport[4] = {};

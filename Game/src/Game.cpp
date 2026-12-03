@@ -579,7 +579,8 @@ namespace game {
                         frame * frameWidth,
                         0.0f
                     ),
-                    glm::vec2(frameWidth, 1.0f)
+                    glm::vec2(frameWidth, 1.0f),
+                    m_player.getRotation()
                 );
             }
         }

@@ -87,6 +87,12 @@ namespace game {
                 ++m_animationFrame;
             }
         }
+
+        const float targetRotation = direction.x * 0.15f;
+
+        m_rotation += (targetRotation - m_rotation) *
+            std::min(deltaTime * 8.0f, 1.0f);
+
     }
 
     const glm::vec2& Player::getPosition() const noexcept {
@@ -144,6 +150,7 @@ namespace game {
         if (m_physicsBody != 0) {
             world.destroyBody(m_physicsBody);
             m_physicsBody = 0;
+            m_rotation = 0.0f;
         }
 
         m_position = glm::vec2(640.0f, 360.0f);
@@ -158,6 +165,10 @@ namespace game {
 
     engine::PhysicsBodyHandle Player::getPhysicsBodyHandle() const noexcept {
         return m_physicsBody;
+    }
+
+    float Player::getRotation() const noexcept {
+        return m_rotation;
     }
 
 }
